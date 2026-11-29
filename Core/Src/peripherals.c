@@ -1,35 +1,29 @@
-/**
-  ******************************************************************************
-  * @file    peripherals.c
-  * @brief   Wspolny modul obslugi peryferiow (wyswietlacz, micro SD, zyroskop)
-  ******************************************************************************
-  */
-
 #include "peripherals.h"
 #include "spi.h"
 #include <stdio.h>
 #include <stdbool.h>
 
-/* ===================== Zyroskop (L3GD20, SPI2) ========================== */
+/* ===================== Zyroskop ========================== */
 
-/* Adresy rejestrow L3GD20 */
 #define L3GD20_REG_WHO_AM_I     0x0F
 #define L3GD20_REG_CTRL_REG1    0x20
 #define L3GD20_REG_CTRL_REG4    0x23
 #define L3GD20_REG_OUT_X_L      0x28
 
-/* Oczekiwane wartosci WHO_AM_I: L3GD20 = 0xD4, L3GD20H = 0xD7 */
 #define L3GD20_WHO_AM_I_VALUE   0xD4
 #define L3GD20_H_WHO_AM_I_VALUE 0xD7
 
-/* Bity adresu w ramce SPI */
 #define L3GD20_READ_BIT         0x80
 #define L3GD20_AUTOINCR_BIT     0x40
 
-/* Czulosc dla zakresu +-250 dps: 8.75 mdps/LSB */
 #define L3GD20_SENSITIVITY_250DPS 0.00875f
 
 static bool gyro_initialized = false;
+
+static float gyro_angle_x = 0.0f;
+static float gyro_angle_y = 0.0f;
+static float gyro_angle_z = 0.0f;
+static uint32_t gyro_last_tick = 0;
 
 static void L3GD20_CS(GPIO_PinState state)
 {
@@ -83,18 +77,23 @@ static void L3GD20_Init(void)
     printf("Gyro: nieoczekiwany WHO_AM_I=0x%02X (oczekiwano 0xD4/0xD7)\r\n", who);
   }
 
-  /* CTRL_REG1: power-up, wlaczenie osi X/Y/Z, ODR 95Hz / BW 12.5Hz */
   L3GD20_WriteReg(L3GD20_REG_CTRL_REG1, 0x0F);
-  /* CTRL_REG4: zakres +-250 dps, interfejs 4-wire SPI */
   L3GD20_WriteReg(L3GD20_REG_CTRL_REG4, 0x00);
 
   gyro_initialized = true;
+
+  gyro_angle_x = 0.0f;
+  gyro_angle_y = 0.0f;
+  gyro_angle_z = 0.0f;
+  gyro_last_tick = HAL_GetTick();
 }
 
 void Gyro_ReadAndDisplay(void)
 {
   int16_t raw[3];
   float x, y, z;
+  uint32_t now_tick;
+  float dt;
 
   if (!gyro_initialized)
   {
@@ -107,5 +106,14 @@ void Gyro_ReadAndDisplay(void)
   y = raw[1] * L3GD20_SENSITIVITY_250DPS;
   z = raw[2] * L3GD20_SENSITIVITY_250DPS;
 
-  printf("Gyro X=%.2f Y=%.2f Z=%.2f dps\r\n", x, y, z);
+  now_tick = HAL_GetTick();
+  dt = (now_tick - gyro_last_tick) / 1000.0f;
+  gyro_last_tick = now_tick;
+
+  gyro_angle_x += x * dt;
+  gyro_angle_y += y * dt;
+  gyro_angle_z += z * dt;
+
+  printf("Gyro X=%.2f Y=%.2f Z=%.2f dps | Angle X=%.2f Y=%.2f Z=%.2f deg\r\n",
+         x, y, z, gyro_angle_x, gyro_angle_y, gyro_angle_z);
 }

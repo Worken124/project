@@ -16,9 +16,11 @@ extern "C" {
 /* ===================== Zyroskop (L3GD20, SPI2) ========================== */
 
 /**
- * @brief Odczytuje biezaca predkosc katowa (X/Y/Z) z zyroskopu L3GD20
- *        i wypisuje wynik na USART2 (printf). Inicjalizuje czujnik przy
- *        pierwszym wywolaniu.
+ * @brief Odczytuje biezaca predkosc katowa (X/Y/Z) z zyroskopu L3GD20,
+ *        calkuje ja w czasie (kat zaczyna sie od 0/0/0 i jest sumowany
+ *        przy kazdym wywolaniu: kat += predkosc * dt) i wypisuje predkosc
+ *        oraz kat na USART2 (printf). Inicjalizuje czujnik przy pierwszym
+ *        wywolaniu (co zeruje rowniez kat startowy).
  */
 void Gyro_ReadAndDisplay(void);
 

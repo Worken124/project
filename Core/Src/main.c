@@ -123,7 +123,7 @@ int main(void)
   while (1)
   {
     Gyro_ReadAndDisplay();
-    HAL_Delay(500);
+    HAL_Delay(10);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
