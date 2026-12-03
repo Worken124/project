@@ -116,6 +116,17 @@ int main(void)
   HAL_Delay(1000);
   BSP_LCD_GLASS_Clear();
   HAL_Delay(3000);
+
+  /* Montowanie karty SD. */
+  FRESULT fr = f_mount(&USERFatFS, USERPath, 1);
+  if (fr != FR_OK)
+  {
+    printf("SD: f_mount nie powiodlo sie, kod=%d\r\n", fr);
+  }
+  else
+  {
+    printf("SD: system plikow zamontowany poprawnie\r\n");
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
