@@ -27,7 +27,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
 #include "stm32l476g_discovery_glass_lcd.h"
+#include "peripherals.h"
 
 /* USER CODE END Includes */
 
@@ -59,6 +61,13 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+/* Przekierowanie printf() na USART2, zgodnie z sr_lab02.pdf (sekcja 6 / 8.5) */
+int _write(int file, char *ptr, int len)
+{
+  HAL_UART_Transmit(&huart2, (uint8_t *)ptr, len, 50);
+  return len;
+}
 
 /* USER CODE END 0 */
 
@@ -113,6 +122,8 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    Gyro_ReadAndDisplay();
+    HAL_Delay(500);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

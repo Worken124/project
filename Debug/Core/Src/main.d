@@ -38,7 +38,7 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Core/Inc/lcd.h ../Core/Inc/main.h ../Core/Inc/spi.h \
  ../Core/Inc/usart.h ../Core/Inc/gpio.h \
  ../Core/Inc/stm32l476g_discovery_glass_lcd.h \
- ../Core/Inc/stm32l476g_discovery.h
+ ../Core/Inc/stm32l476g_discovery.h ../Core/Inc/peripherals.h
 
 ../Core/Inc/main.h:
 
@@ -133,3 +133,5 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Core/Inc/stm32l476g_discovery_glass_lcd.h:
 
 ../Core/Inc/stm32l476g_discovery.h:
+
+../Core/Inc/peripherals.h:

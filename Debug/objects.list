@@ -1,6 +1,7 @@
 "Core/Src/gpio.o"
 "Core/Src/lcd.o"
 "Core/Src/main.o"
+"Core/Src/peripherals.o"
 "Core/Src/spi.o"
 "Core/Src/stm32l476g_discovery.o"
 "Core/Src/stm32l476g_discovery_glass_lcd.o"
